@@ -146,7 +146,7 @@
   </div>
 
   <script>
-    const API_URL = "https://script.google.com/macros/s/AKfycbwm74-I_w-dgKnPkImM2kULhrlwzWbut3eg9zCT544VFfT4j9AtSNmE-gNjUg6eiHc/exec";
+    const API_URL = "https://script.google.com/macros/s/AKfycbyf_j1m18D42PDeCiHmbEcZ0uvHZjBgWOCGXm73te16ztQej5q-G3B4fmcj0jW0MVk/exec";
 
     const thankMessages = [
       "Cảm ơn bạn! Mỗi món được phân loại đúng chỗ là một bước giảm gánh nặng cho môi trường.",
@@ -161,15 +161,15 @@
       input.value = Math.max(0, (parseInt(input.value, 10) || 0) + delta);
     }
 
-function escapeHtml(str) {
-  return String(str).replace(/[&<>"']/g, m => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  }[m]));
-}
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
+    }
 
     function renderLeaderboard(rows) {
       const tbody = document.getElementById("lbBody");
@@ -238,7 +238,7 @@ function escapeHtml(str) {
         const randomMsg = thankMessages[Math.floor(Math.random() * thankMessages.length)];
         document.getElementById("resultMsg").textContent = randomMsg;
         document.getElementById("summaryText").innerHTML =
-          `<strong>MSSV ${escapeHtml(mssv)}</strong> — Đã cộng <strong>${total}</strong> món (Tổng tích lũy: <strong>${data.userTotal}</strong>)<br>${picked.join(" • ")}`;
+          `<strong>MSSV ${escapeHtml(mssv)}</strong> — Đã thu thập <strong>${total}</strong> món lượt này (Tổng tích lũy: <strong>${data.userTotal}</strong>)<br>${picked.join(" • ")}`;
 
         this.style.display = "none";
         document.getElementById("resultBox").style.display = "block";
