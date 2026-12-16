@@ -161,11 +161,15 @@
       input.value = Math.max(0, (parseInt(input.value, 10) || 0) + delta);
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
-      }[m]));
-    }
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[m]));
+}
 
     function renderLeaderboard(rows) {
       const tbody = document.getElementById("lbBody");
