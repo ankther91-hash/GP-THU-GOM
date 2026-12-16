@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thu gom bao bì & Bảng xếp hạng</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #f2f5f3;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .container {
+      background: #fff;
+      width: 100%;
+      max-width: 460px;
+      padding: 24px;
+      border-radius: 18px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.08);
+      align-self: flex-start;
+    }
+    h2 { margin: 0 0 6px; font-size: 1.3rem; color: #14532d; }
+    .sub { margin: 0 0 18px; font-size: 0.9rem; color: #4b5563; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-weight: 600; font-size: 0.92rem; color: #1f2937; margin-bottom: 6px; }
+    .field input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 0.98rem; }
+    .item { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eef2f0; }
+    .item label { font-weight: 500; color: #1f2937; flex: 1; padding-right: 10px; }
+    .stepper { display: flex; align-items: center; gap: 8px; }
+    .stepper button { width: 32px; height: 32px; border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 8px; font-size: 1.1rem; cursor: pointer; }
+    .stepper input { width: 58px; text-align: center; padding: 6px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 1rem; }
+    .submit-btn {
+      margin-top: 18px; width: 100%; padding: 13px; border: none; border-radius: 12px;
+      background: #15803d; color: #fff; font-size: 1rem; font-weight: 600; cursor: pointer;
+    }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .result-box { display: none; margin-top: 18px; padding: 16px; border-radius: 14px; background: #dcfce7; color: #14532d; }
+    .result-msg { font-size: 1.02rem; font-weight: 600; margin-bottom: 8px; }
+    .summary { font-size: 0.9rem; color: #166534; margin-bottom: 12px; line-height: 1.5; }
+    .reset-btn {
+      width: 100%; padding: 10px; border: 1px solid #15803d; background: #fff;
+      color: #15803d; border-radius: 10px; font-weight: 600; cursor: pointer;
+    }
+    .lb-section { margin-top: 26px; padding-top: 18px; border-top: 2px dashed #e5e7eb; }
+    .lb-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .lb-header h3 { margin: 0; font-size: 1.08rem; color: #111827; }
+    .refresh-btn {
+      border: 1px solid #d1d5db; background: #f9fafb; color: #374151;
+      padding: 5px 10px; border-radius: 8px; font-size: 0.82rem; cursor: pointer;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid #eef2f0; }
+    th { color: #4b5563; font-weight: 600; background: #f9fafb; }
+    td.num, th.num { text-align: right; font-weight: 600; color: #15803d; }
+    .empty-lb { text-align: center; color: #6b7280; padding: 14px 0; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Thu gom & phân loại</h2>
+    <p class="sub">Chạm thẻ NFC — nhập MSSV và số lượng 5 loại bao bì.</p>
+
+    <form id="collectForm">
+      <div class="field">
+        <label for="mssv">Mã số sinh viên (MSSV)</label>
+        <input id="mssv" name="mssv" type="text" placeholder="Ví dụ: 26124180" required />
+      </div>
+
+      <div class="item">
+        <label for="hop_sua">1. Hộp sữa</label>
+        <div class="stepper">
+          <button type="button" onclick="step('hop_sua', -1)">-</button>
+          <input id="hop_sua" type="number" min="0" value="0" />
+          <button type="button" onclick="step('hop_sua', 1)">+</button>
+        </div>
+      </div>
+
+      <div class="item">
+        <label for="bich_sua">2. Vỏ bịch sữa</label>
+        <div class="stepper">
+          <button type="button" onclick="step('bich_sua', -1)">-</button>
+          <input id="bich_sua" type="number" min="0" value="0" />
+          <button type="button" onclick="step('bich_sua', 1)">+</button>
+        </div>
+      </div>
+
+      <div class="item">
+        <label for="vo_snack">3. Vỏ snack</label>
+        <div class="stepper">
+          <button type="button" onclick="step('vo_snack', -1)">-</button>
+          <input id="vo_snack" type="number" min="0" value="0" />
+          <button type="button" onclick="step('vo_snack', 1)">+</button>
+        </div>
+      </div>
+
+      <div class="item">
+        <label for="vo_ca_phe">4. Vỏ cà phê</label>
+        <div class="stepper">
+          <button type="button" onclick="step('vo_ca_phe', -1)">-</button>
+          <input id="vo_ca_phe" type="number" min="0" value="0" />
+          <button type="button" onclick="step('vo_ca_phe', 1)">+</button>
+        </div>
+      </div>
+
+      <div class="item">
+        <label for="goi_mi">5. Vỏ gói mì</label>
+        <div class="stepper">
+          <button type="button" onclick="step('goi_mi', -1)">-</button>
+          <input id="goi_mi" type="number" min="0" value="0" />
+          <button type="button" onclick="step('goi_mi', 1)">+</button>
+        </div>
+      </div>
+
+      <button type="submit" id="submitBtn" class="submit-btn">Gửi số liệu</button>
+    </form>
+
+    <div id="resultBox" class="result-box">
+      <div id="resultMsg" class="result-msg"></div>
+      <div id="summaryText" class="summary"></div>
+      <button type="button" class="reset-btn" onclick="resetForm()">Nhập lượt mới</button>
+    </div>
+
+    <div class="lb-section">
+      <div class="lb-header">
+        <h3>🏆 Bảng xếp hạng chung</h3>
+        <button type="button" class="refresh-btn" onclick="fetchLeaderboard()">Làm mới</button>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>MSSV</th>
+            <th class="num">Tổng</th>
+          </tr>
+        </thead>
+        <tbody id="lbBody">
+          <tr><td colspan="3" class="empty-lb">Đang tải bảng xếp hạng...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbwm74-I_w-dgKnPkImM2kULhrlwzWbut3eg9zCT544VFfT4j9AtSNmE-gNjUg6eiHc/exec";
+
+    const thankMessages = [
+      "Cảm ơn bạn! Mỗi món được phân loại đúng chỗ là một bước giảm gánh nặng cho môi trường.",
+      "Đã ghi nhận! Thói quen nhỏ hôm nay giúp vòng đời vật liệu được kéo dài hơn.",
+      "Tuyệt vời! Bạn vừa góp thêm một phần nhỏ cho hành trình tái chế sạch hơn.",
+      "Ghi nhận thành công! Phân loại ngay từ đầu giúp việc xử lý phía sau nhẹ nhàng hơn rất nhiều.",
+      "Cảm ơn sự kiên trì của bạn — những con số nhỏ cộng lại sẽ tạo nên thay đổi lớn!"
+    ];
+
+    function step(id, delta) {
+      const input = document.getElementById(id);
+      input.value = Math.max(0, (parseInt(input.value, 10) || 0) + delta);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&", "<": "<", ">": ">", '"': """, "'": "'"
+      }[m]));
+    }
+
+    function renderLeaderboard(rows) {
+      const tbody = document.getElementById("lbBody");
+      if (!rows || rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="empty-lb">Chưa có dữ liệu thu gom nào.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map((r, idx) => {
+        const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : (idx + 1);
+        return `
+          <tr>
+            <td>${medal}</td>
+            <td><strong>${escapeHtml(r.mssv)}</strong></td>
+            <td class="num">${Number(r.total)}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function fetchLeaderboard() {
+      try {
+        const res = await fetch(API_URL);
+        const data = await res.json();
+        renderLeaderboard(data.leaderboard || []);
+      } catch (err) {
+        document.getElementById("lbBody").innerHTML =
+          `<tr><td colspan="3" class="empty-lb">Không tải được bảng xếp hạng.</td></tr>`;
+      }
+    }
+
+    document.getElementById("collectForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const mssv = document.getElementById("mssv").value.trim().toUpperCase();
+      const hopSua = Math.max(0, parseInt(document.getElementById("hop_sua").value, 10) || 0);
+      const bichSua = Math.max(0, parseInt(document.getElementById("bich_sua").value, 10) || 0);
+      const voSnack = Math.max(0, parseInt(document.getElementById("vo_snack").value, 10) || 0);
+      const voCaPhe = Math.max(0, parseInt(document.getElementById("vo_ca_phe").value, 10) || 0);
+      const goiMi = Math.max(0, parseInt(document.getElementById("goi_mi").value, 10) || 0);
+
+      const total = hopSua + bichSua + voSnack + voCaPhe + goiMi;
+      if (!mssv || total === 0) {
+        alert("Vui lòng nhập MSSV và số lượng ít nhất 1 loại bao bì.");
+        return;
+      }
+
+      const submitBtn = document.getElementById("submitBtn");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Đang gửi...";
+
+      const picked = [
+        hopSua > 0 ? `Hộp sữa: ${hopSua}` : "",
+        bichSua > 0 ? `Vỏ bịch sữa: ${bichSua}` : "",
+        voSnack > 0 ? `Vỏ snack: ${voSnack}` : "",
+        voCaPhe > 0 ? `Vỏ cà phê: ${voCaPhe}` : "",
+        goiMi > 0 ? `Vỏ gói mì: ${goiMi}` : ""
+      ].filter(Boolean);
+
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ mssv, hopSua, bichSua, voSnack, voCaPhe, goiMi })
+        });
+        const data = await res.json();
+
+        const randomMsg = thankMessages[Math.floor(Math.random() * thankMessages.length)];
+        document.getElementById("resultMsg").textContent = randomMsg;
+        document.getElementById("summaryText").innerHTML =
+          `<strong>MSSV ${escapeHtml(mssv)}</strong> — Đã cộng <strong>${total}</strong> món (Tổng tích lũy: <strong>${data.userTotal}</strong>)<br>${picked.join(" • ")}`;
+
+        this.style.display = "none";
+        document.getElementById("resultBox").style.display = "block";
+        renderLeaderboard(data.leaderboard || []);
+      } catch (err) {
+        alert("Gửi dữ liệu thất bại. Kiểm tra lại link Apps Script và quyền Anyone.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Gửi số liệu";
+      }
+    });
+
+    function resetForm() {
+      const form = document.getElementById("collectForm");
+      form.reset();
+      form.style.display = "block";
+      document.getElementById("resultBox").style.display = "none";
+    }
+
+    fetchLeaderboard();
+  </script>
+</body>
+</html>
